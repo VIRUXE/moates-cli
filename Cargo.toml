@@ -1,0 +1,24 @@
+[package]
+name = "moates-cli"
+version = "0.1.0"
+edition = "2024"
+description = "Command-line control for Moates Burn1, Burn2, Ostrich, and Demon"
+license = "BSD-3-Clause"
+repository = "https://github.com/VIRUXE/moates-cli"
+readme = "README.md"
+
+[lib]
+name = "moates"
+path = "src/lib.rs"
+
+[[bin]]
+name = "moates"
+path = "src/bin/moates.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serialport = "4"
+thiserror = "2"
+
+[dev-dependencies]
+pretty_assertions = "1"
