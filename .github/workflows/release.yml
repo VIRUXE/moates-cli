@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux serial dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libudev-dev
+      - run: cargo build --release
+      - name: Stage binary and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          triple="$(rustc -vV | sed -n 's/^host: //p')"
+          mkdir -p dist
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            src="target/release/moates.exe"
+            dest="dist/moates-${triple}.exe"
+          else
+            src="target/release/moates"
+            dest="dist/moates-${triple}"
+          fi
+          cp "$src" "$dest"
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "$dest" > "dist/SHA256SUMS-${triple}"
+          else
+            shasum -a 256 "$dest" > "dist/SHA256SUMS-${triple}"
+          fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
