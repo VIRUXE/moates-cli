@@ -10,7 +10,7 @@ A fetch of that zip on 2026-11-28 returned Cloudflare HTTP 522 (origin timeout).
 
 - Ostrich 2 memory, banks, and `NS`: <https://github.com/mstrand/ostrich2>
 - Burn1/Burn2 chip commands and the `S 00 S` speed-up: <https://github.com/keith-daigle/moates>
-- `VV` family bytes, the `S, 7` speed-up, and vendor set/reset: the eCtune client
+- `VV` family bytes, the `S, 7` speed-up, and vendor set/reset: what eCtune sends to the same devices
 
 The spreadsheet is not in this repository. 27C type bytes and the Ostrich 2 address-trace command stay unimplemented until that sheet, or a hardware report, names them.
 
@@ -69,7 +69,7 @@ Banks are 0 through 8. A set expects `O`. A get returns one byte.
 
 `bank set` sends I/O, then emulation, then saved.
 
-eCtune hardcodes 135 for a bank-0 I/O set. 135 is the sum of `B E 0`, and the sum of `B R 0` is 148. This client uses the running sum, which matches the other bank constants in that same client (217, 218, 149, 150).
+eCtune sends 135 as the checksum of a bank-0 I/O set. 135 is the sum of `B E 0`, and the sum of `B R 0` is 148. This client sends the running sum, which is what the other bank frames eCtune sends add up to (217, 218, 149, 150).
 
 ## Burn1 / Burn2
 
@@ -126,5 +126,5 @@ The vendor page shows a longer example whose last byte is `0x1F`. The sum of the
 - Ostrich 2 address trace
 - APU1, QuarterHorse, RoadRunner, Hulog, Jaybird
 - HDR1 and F2E
-- The eCtune vendor key and the blank-serial `Nn` write
+- A keyed vendor mode and the blank-serial `Nn` write
 - A Neptune vendor byte, until a source names one
